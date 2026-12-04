@@ -284,6 +284,7 @@ class ComposerStaticInitb45b53a4bc020ab810acb17cefce2999
         'WPGraphQL\\Admin\\Extensions\\Extensions' => __DIR__ . '/../..' . '/src/Admin/Extensions/Extensions.php',
         'WPGraphQL\\Admin\\Extensions\\Registry' => __DIR__ . '/../..' . '/src/Admin/Extensions/Registry.php',
         'WPGraphQL\\Admin\\GraphiQL\\GraphiQL' => __DIR__ . '/../..' . '/src/Admin/GraphiQL/GraphiQL.php',
+        'WPGraphQL\\Admin\\ReactJsxRuntime' => __DIR__ . '/../..' . '/src/Admin/ReactJsxRuntime.php',
         'WPGraphQL\\Admin\\SettingsReview\\AdminPage' => __DIR__ . '/../..' . '/src/Admin/SettingsReview/AdminPage.php',
         'WPGraphQL\\Admin\\SettingsReview\\FieldFactory' => __DIR__ . '/../..' . '/src/Admin/SettingsReview/FieldFactory.php',
         'WPGraphQL\\Admin\\SettingsReview\\RestController' => __DIR__ . '/../..' . '/src/Admin/SettingsReview/RestController.php',

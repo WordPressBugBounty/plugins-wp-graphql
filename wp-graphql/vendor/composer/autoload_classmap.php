@@ -253,6 +253,7 @@ return array(
     'WPGraphQL\\Admin\\Extensions\\Extensions' => $baseDir . '/src/Admin/Extensions/Extensions.php',
     'WPGraphQL\\Admin\\Extensions\\Registry' => $baseDir . '/src/Admin/Extensions/Registry.php',
     'WPGraphQL\\Admin\\GraphiQL\\GraphiQL' => $baseDir . '/src/Admin/GraphiQL/GraphiQL.php',
+    'WPGraphQL\\Admin\\ReactJsxRuntime' => $baseDir . '/src/Admin/ReactJsxRuntime.php',
     'WPGraphQL\\Admin\\SettingsReview\\AdminPage' => $baseDir . '/src/Admin/SettingsReview/AdminPage.php',
     'WPGraphQL\\Admin\\SettingsReview\\FieldFactory' => $baseDir . '/src/Admin/SettingsReview/FieldFactory.php',
     'WPGraphQL\\Admin\\SettingsReview\\RestController' => $baseDir . '/src/Admin/SettingsReview/RestController.php',
