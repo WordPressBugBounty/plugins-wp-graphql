@@ -4,7 +4,7 @@ Tags: GraphQL, Headless, REST API, Decoupled, React
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 2.30.0
+Stable tag: 2.31.0
 License: GPL-3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Author: WPGraphQL, WordPress.org
@@ -83,6 +83,12 @@ Learn more about how [Appsero collects and uses this data](https://appsero.com/p
 2. WPGraphQL settings — configure the GraphQL endpoint, batch queries, query depth limiting, debug mode, and more.
 
 == Upgrade Notice ==
+
+= 2.31.0 =
+
+**Query fields now return `null` for a global ID of the wrong kind of object.** Fields such as `comment(id:)`, `post(id:)`, `user(id:)` and `menu(id:)` used to read only the number in a global ID, so a post's ID passed to `comment(id:)` returned the comment with the same number. They now return `null` for it, the same as for an ID that points at nothing. IDs WPGraphQL returned for that kind of object keep working, including older formats like `nav_menu_item:<id>` for menu items, and so does `idType: DATABASE_ID`. `theme(id:)` and `userRole(id:)` also return `null` for a malformed ID, where they used to return an error. If a client builds global IDs itself, check that it uses the `id` WPGraphQL returned. Details: https://github.com/wp-graphql/wp-graphql/issues/4788.
+
+**Mutations now return an error for an ID of the wrong kind of object.** Inputs that take an ID, such as the `id` of the object to update or delete, `authorId`, `parentId` and a comment's `parent`, used to read only the number in a global ID, so a user's ID passed as `parentId` set the parent to the post with the same number. They now return an error and change nothing, and so does a malformed ID, which used to move a post or comment to the top level. In the terms a post is connected to, such as its `categories` or `tags`, an ID like this is treated like a term that doesn't exist. Database IDs and the global IDs WPGraphQL returns keep working. A global ID built from a post type or taxonomy name, such as one that decodes to `page:12`, the format WPGraphQL used before 1.0, is rejected, so use the `id` WPGraphQL returns instead. `0` or an empty string still clears a post's parent, but leaves a media item's parent unchanged, as before.
 
 = 2.29.0 =
 
@@ -391,6 +397,17 @@ The `uri` field was non-null on some Types in the Schema but has been changed to
 Composer dependencies are no longer versioned in Github. Recommended install source is WordPress.org or using Composer to get the code from Packagist.org or WPackagist.org.
 
 == Changelog ==
+
+= 2.31.0 =
+
+**New Features**
+
+* add RootQuery commentAuthor and commentAuthors entry points ([#4692](https://github.com/wp-graphql/wp-graphql/issues/4692))
+
+**Bug Fixes**
+
+* return an error when a mutation gets an ID for a different kind of object ([#4793](https://github.com/wp-graphql/wp-graphql/issues/4793))
+* return null when a query field gets a global ID for a different kind of object ([#4789](https://github.com/wp-graphql/wp-graphql/issues/4789))
 
 = 2.30.0 =
 

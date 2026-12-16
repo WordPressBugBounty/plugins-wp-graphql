@@ -894,6 +894,63 @@ class DataSource {
 	}
 
 	/**
+	 * Returns the ID inside a global ID if the ID loads the same kind of object as $loader_key does.
+	 *
+	 * The node(id:) field loads a global ID through the loader registered for its type. This accepts
+	 * a global ID wherever that loader is the same kind of loader as $loader_key, so an ID issued in an
+	 * older format (such as `nav_menu_item:<id>` for a menu item), or with a type an extension
+	 * registers for its own loader, works anywhere its object can be loaded. An ID that would load
+	 * something else, such as a post's ID passed where a comment is expected, returns null instead
+	 * of being read as the comment with the same number.
+	 *
+	 * @param string                $global_id  The global ID.
+	 * @param \WPGraphQL\AppContext $context    The AppContext of the request.
+	 * @param string                $loader_key The key of the loader the caller loads the object with, such as `comment`.
+	 *
+	 * @return ?string The decoded ID, or null if the global ID is malformed or loads a different kind of object.
+	 * @throws \GraphQL\Error\UserError If no loader is registered for $loader_key.
+	 * @since 2.31.0
+	 */
+	public static function get_node_id_from_global_id( string $global_id, AppContext $context, string $loader_key ): ?string {
+		$parts = Utils::decode_global_id( $global_id );
+
+		if ( null === $parts || ! $context->has_loader( $parts['type'] ) ) {
+			return null;
+		}
+
+		$expected = get_class( $context->get_loader( $loader_key ) );
+
+		return $context->get_loader( $parts['type'] ) instanceof $expected ? $parts['id'] : null;
+	}
+
+	/**
+	 * Returns the database ID for an ID input that takes either a database ID or a global ID.
+	 *
+	 * A database ID, as an integer or a numeric string, is returned through absint(). A global ID
+	 * is only accepted if it loads the same kind of object as $loader_key does, as
+	 * get_node_id_from_global_id() decides, so a user's ID passed where a post is expected is
+	 * rejected rather than read as the post with the same number. Utils::get_database_id_from_id()
+	 * accepts a global ID of any type.
+	 *
+	 * @param int|string            $id         The ID input: a database ID, as an integer or a numeric string, or a global ID.
+	 * @param \WPGraphQL\AppContext $context    The AppContext of the request.
+	 * @param string                $loader_key The key of the loader the caller loads the object with, such as `post`.
+	 *
+	 * @return int|false The database ID, or false if the ID is malformed or loads a different kind of object.
+	 * @throws \GraphQL\Error\UserError If no loader is registered for $loader_key.
+	 * @since 2.31.0
+	 */
+	public static function get_database_id_from_id( $id, AppContext $context, string $loader_key ) {
+		if ( is_numeric( $id ) ) {
+			return absint( $id );
+		}
+
+		$node_id = is_string( $id ) ? self::get_node_id_from_global_id( $id, $context, $loader_key ) : null;
+
+		return null !== $node_id && is_numeric( $node_id ) ? absint( $node_id ) : false;
+	}
+
+	/**
 	 * Given the ID of a node, this resolves the data
 	 *
 	 * @param string                               $global_id The Global ID of the node
@@ -913,14 +970,14 @@ class DataSource {
 		 *
 		 * @since 0.0.4
 		 */
-		$id_components = Relay::fromGlobalId( $global_id );
+		$id_components = Utils::decode_global_id( $global_id );
 
 		/**
 		 * $id_components is an array with the id and type
 		 *
 		 * @since 0.0.5
 		 */
-		if ( empty( $id_components['id'] ) || empty( $id_components['type'] ) ) {
+		if ( null === $id_components || empty( $id_components['id'] ) ) {
 			// translators: %s is the global ID.
 			throw new UserError( esc_html( sprintf( __( 'The global ID isn\'t recognized ID: %s', 'wp-graphql' ), $global_id ) ) );
 		}
