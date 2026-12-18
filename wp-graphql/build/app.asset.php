@@ -6,5 +6,5 @@
 		'wp-element',
 		'wp-hooks'
 	),
-	'version' => 'cd85d9783a5e655ea74c'
+	'version' => 'd04c8e8d49f7d7a6114f'
 );
